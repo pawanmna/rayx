@@ -1,0 +1,9 @@
+# ninja log v7
+63	373	8038517480609826	CMakeFiles/raytracer.dir/src/main.cc.obj	f9998e25503eb843
+374	510	8038517483708764	raytracer.exe	9226e30da04cead2
+2	229	8038905132855701	build.ninja	56f430c7c17c3f3a
+2	229	8038905132855701	D:/code/test/raytracingig/build/cmake_install.cmake	56f430c7c17c3f3a
+7	344	8038906552027593	CMakeFiles/raytracer.dir/src/main.cc.obj	a579e463a751a57b
+344	499	8038906555399820	raytracer.exe	9226e30da04cead2
+51	381	8038906767499761	CMakeFiles/raytracer.dir/src/main.cc.obj	a579e463a751a57b
+382	531	8038906770808803	raytracer.exe	9226e30da04cead2

@@ -1,3 +1,0 @@
-D:/code/test/raytracingig/build/CMakeFiles/raytracer.dir
-D:/code/test/raytracingig/build/CMakeFiles/edit_cache.dir
-D:/code/test/raytracingig/build/CMakeFiles/rebuild_cache.dir

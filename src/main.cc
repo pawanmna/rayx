@@ -1,11 +1,11 @@
-#include "raytracer/color.h"
+#include "raytracer/colour.h"
 #include "raytracer/ray.h"
 #include "raytracer/vec3.h"
 
 #include <iostream>
 
-color ray_color(const ray& r) {
-  return color(0, 0, 0);
+colour ray_colour(const ray& r) {
+  return colour(0, 0, 0);
 }
 
 int main() {
@@ -61,8 +61,8 @@ int main() {
       auto ray_direction = pixel_centre - camera_centre;
       ray r(camera_centre, ray_direction);
 
-      color pixel_color = ray_color(r);
-      write_color(std::cout, pixel_color);
+      colour pixel_colour = ray_colour(r);
+      write_colour(std::cout, pixel_colour);
     }
   }
 

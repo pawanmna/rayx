@@ -3,7 +3,7 @@
 #include "raytracer/hittable_list.h"
 #include "raytracer/sphere.h"
 #include "raytracer/camera.h"
-
+#include "raytracer/triangle.h"
 
 
 int main() {
@@ -48,7 +48,11 @@ int main() {
   hittable_list world;
   world.add(make_shared<sphere>(point3(0, 0, -1), 0.5));
   world.add(make_shared<sphere>(point3(0, -100.5, -1), 100));
-  
+  world.add(make_shared<triangle> (
+                                point3(-2.5, -1.5, -1.5),   // bottom-left
+                                point3( 2.5, -1.5, -1.5),   // bottom-right
+                                point3( 0.0,  1.5, -1.5)    // top-center
+                                  ));
   camera cam;
 
   cam.aspect_ratio = 16.0 / 9.0;

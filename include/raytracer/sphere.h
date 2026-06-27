@@ -8,7 +8,7 @@ class sphere : public hittable {
   public:
     sphere(const point3 centre, double radius) : centre(centre), radius(std::fmax(0, radius)) {}
   
-    bool hit(const ray& r, double ray_tmin, double ray_tmax, hit_record& rec) const override {
+    bool hit(const ray& r, interval ray_t, hit_record& rec) const override {
       vec3 oc = centre - r.origin();
       auto a = dot(r.direction(), r.direction());
       auto b = -2.0 * dot(r.direction(), oc);
@@ -21,22 +21,21 @@ class sphere : public hittable {
 
       auto root = (-b - sqrtd) / (2.0*a);
       // range t_min < t < t_max. 
-      if (root <= ray_tmin || ray_tmax <= root) { // if smaller root not in range 
+      if (!ray_t.surrounds(root)) { // if smaller root not in range 
         root = (-b + sqrtd) / (2.0*a);            // check for other root
-        if (root <= ray_tmin || ray_tmax <= root)
+        if (!ray_t.surrounds(root))
           return false;
       }
 
       rec.t = root;
       rec.p = r.at(rec.t);
-      rec.normal = (rec.p - centre) / radius;
+      vec3 outward_normal = (rec.p - centre) / radius;
+      rec.set_face_normal(r, outward_normal);
 
       return true;
 
     }
 
-
-};
   private:
     point3 centre;
     double radius;

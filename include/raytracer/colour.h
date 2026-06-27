@@ -2,7 +2,6 @@
 #define COLOUR_H
 
 #include "raytracer/vec3.h"
-#include <iostream>
 
 using colour = vec3;
 

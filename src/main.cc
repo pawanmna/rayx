@@ -51,7 +51,7 @@ int main() {
   world.add(make_shared<triangle> (
                                 point3(-2.5, -1.5, -1.5),   // bottom-left
                                 point3( 2.5, -1.5, -1.5),   // bottom-right
-                                point3( 0.0,  1.5, -1.5)    // top-center
+                                point3( 0.0,  1.5, -1.5)    // top-centre
                                   ));
   camera cam;
 

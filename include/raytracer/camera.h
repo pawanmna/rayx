@@ -33,7 +33,7 @@ class camera {
   private:
     int    image_height;       // Rendered image height
     double pixel_samples_scale; // scale factor for the sum of pixel;
-    point3 center;             // Camera center
+    point3 centre;             // Camera centre
     point3 pixel00_loc;        // Location of pixel 0, 0
     vec3   pixel_delta_u;      // Offset to pixel to the right
     vec3   pixel_delta_v;      // Offset to pixel below
@@ -42,7 +42,7 @@ class camera {
         image_height = (image_height < 1) ? 1 : image_height;
         
         pixel_samples_scale = 1.0 / samples_per_pixel;
-        center = point3(0, 0, 0);
+        centre = point3(0, 0, 0);
 
         // Determine viewport dimensions.
         auto focal_length = 1.0;
@@ -59,7 +59,7 @@ class camera {
 
         // Calculate the location of the upper left pixel.
         auto viewport_upper_left =
-            center - vec3(0, 0, focal_length) - viewport_u/2 - viewport_v/2;
+            centre - vec3(0, 0, focal_length) - viewport_u/2 - viewport_v/2;
         pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
     }
 
@@ -67,7 +67,8 @@ class camera {
         hit_record rec;
 
         if (world.hit(r, interval(0, infinity), rec)) {
-            return 0.5 * (rec.normal + colour(1,1,1));
+            vec3 direction = random_on_hemisphere(rec.normal);
+            return 0.5 * ray_colour(ray(rec.p, direction), world);
         }
 
         vec3 unit_direction = unit_vector(r.direction());
@@ -80,7 +81,7 @@ class camera {
 
       auto pixel_sample = pixel00_loc + ((i + random_offset.x()) * pixel_delta_u)
                                       + ((j + random_offset.y()) * pixel_delta_v);
-      return ray(center, pixel_sample - center);
+      return ray(centre, pixel_sample - centre);
     }
     point3 random_square() const {
       // 

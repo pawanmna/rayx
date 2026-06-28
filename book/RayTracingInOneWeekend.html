@@ -605,13 +605,13 @@ integer-based ratio of image width over image height. In order for our viewport 
 exactly match our image proportions, we use the calculated image aspect ratio to determine our final
 viewport width.
 
-Next we will define the camera center: a point in 3D space from which all scene rays will originate
-(this is also commonly referred to as the _eye point_). The vector from the camera center to the
-viewport center will be orthogonal to the viewport. We'll initially set the distance between the
-viewport and the camera center point to be one unit. This distance is often referred to as the
+Next we will define the camera centre: a point in 3D space from which all scene rays will originate
+(this is also commonly referred to as the _eye point_). The vector from the camera centre to the
+viewport centre will be orthogonal to the viewport. We'll initially set the distance between the
+viewport and the camera centre point to be one unit. This distance is often referred to as the
 _focal length_.
 
-For simplicity we'll start with the camera center at $(0,0,0)$. We'll also have the y-axis go up,
+For simplicity we'll start with the camera centre at $(0,0,0)$. We'll also have the y-axis go up,
 the x-axis to the right, and the negative z-axis pointing in the viewing direction. (This is
 commonly referred to as _right-handed coordinates_.)
 
@@ -677,7 +677,7 @@ return black for now.
         auto focal_length = 1.0;
         auto viewport_height = 2.0;
         auto viewport_width = viewport_height * (double(image_width)/image_height);
-        auto camera_center = point3(0, 0, 0);
+        auto camera_centre = point3(0, 0, 0);
 
         // Calculate the vectors across the horizontal and down the vertical viewport edges.
         auto viewport_u = vec3(viewport_width, 0, 0);
@@ -688,7 +688,7 @@ return black for now.
         auto pixel_delta_v = viewport_v / image_height;
 
         // Calculate the location of the upper left pixel.
-        auto viewport_upper_left = camera_center
+        auto viewport_upper_left = camera_centre
                                  - vec3(0, 0, focal_length) - viewport_u/2 - viewport_v/2;
         auto pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
@@ -701,9 +701,9 @@ return black for now.
             std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
             for (int i = 0; i < image_width; i++) {
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
-                auto pixel_center = pixel00_loc + (i * pixel_delta_u) + (j * pixel_delta_v);
-                auto ray_direction = pixel_center - camera_center;
-                ray r(camera_center, ray_direction);
+                auto pixel_centre = pixel00_loc + (i * pixel_delta_u) + (j * pixel_delta_v);
+                auto ray_direction = pixel_centre - camera_centre;
+                ray r(camera_centre, ray_direction);
 
                 color pixel_color = ray_color(r);
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
@@ -779,7 +779,7 @@ calculating whether a ray hits a sphere is relatively simple.
 
 Ray-Sphere Intersection
 ------------------------
-The equation for a sphere of radius $r$ that is centered at the origin is an important mathematical
+The equation for a sphere of radius $r$ that is centred at the origin is an important mathematical
 equation:
 
     $$ x^2 + y^2 + z^2 = r^2 $$
@@ -789,14 +789,14 @@ sphere, then $x^2 + y^2 + z^2 = r^2$. If a given point $(x,y,z)$ is _inside_ the
 $x^2 + y^2 + z^2 < r^2$, and if a given point $(x,y,z)$ is _outside_ the sphere, then
 $x^2 + y^2 + z^2 > r^2$.
 
-If we want to allow the sphere center to be at an arbitrary point $(C_x, C_y, C_z)$, then the
+If we want to allow the sphere centre to be at an arbitrary point $(C_x, C_y, C_z)$, then the
 equation becomes a lot less nice:
 
   $$ (C_x - x)^2 + (C_y - y)^2 + (C_z - z)^2 = r^2 $$
 
 In graphics, you almost always want your formulas to be in terms of vectors so that all the
 $x$/$y$/$z$ stuff can be simply represented using a `vec3` class. You might note that the vector
-from point $\mathbf{P} = (x,y,z)$ to center $\mathbf{C} = (C_x, C_y, C_z)$ is
+from point $\mathbf{P} = (x,y,z)$ to centre $\mathbf{C} = (C_x, C_y, C_z)$ is
 $(\mathbf{C} - \mathbf{P})$.
 
 If we use the definition of the dot product:
@@ -872,8 +872,8 @@ If we take that math and hard-code it into our program, we can test our code by 
 sphere at -1 on the z-axis and then coloring red any pixel that intersects it.
 
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
-    bool hit_sphere(const point3& center, double radius, const ray& r) {
-        vec3 oc = center - r.origin();
+    bool hit_sphere(const point3& centre, double radius, const ray& r) {
+        vec3 oc = centre - r.origin();
         auto a = dot(r.direction(), r.direction());
         auto b = -2.0 * dot(r.direction(), oc);
         auto c = dot(oc, oc) - radius*radius;
@@ -909,7 +909,7 @@ Now this lacks all sorts of things -- like shading, reflection rays, and more th
 we are closer to halfway done than we are to our start! One thing to be aware of is that we are
 testing to see if a ray intersects with the sphere by solving the quadratic equation and seeing if a
 solution exists, but solutions with negative values of $t$ work just fine. If you change your sphere
-center to $z = +1$ you will get exactly the same picture because this solution doesn't distinguish
+centre to $z = +1$ you will get exactly the same picture because this solution doesn't distinguish
 between objects _in front of the camera_ and objects _behind the camera_. This is not a feature!
 We’ll fix those issues next.
 
@@ -937,11 +937,11 @@ can be made unit length simply by dividing by the sphere radius, avoiding the sq
 
 Given all of this, we will adopt the policy that all normal vectors will be of unit length.
 
-For a sphere, the outward normal is in the direction of the hit point minus the center:
+For a sphere, the outward normal is in the direction of the hit point minus the centre:
 
   ![Figure [sphere-normal]: Sphere surface-normal geometry](../images/fig-1.06-sphere-normal.jpg)
 
-On the earth, this means that the vector from the earth’s center to you points straight up. Let’s
+On the earth, this means that the vector from the earth’s centre to you points straight up. Let’s
 throw that into the code now, and shade it. We don’t have any lights or anything yet, so let’s just
 visualize the normals with a color map. A common trick used for visualizing normals (because it’s
 easy and somewhat intuitive to assume $\mathbf{n}$ is a unit length vector -- so each component is
@@ -953,9 +953,9 @@ We'll just assume the closest hit point (smallest $t$) is the one that we want. 
 code let us compute and visualize $\mathbf{n}$:
 
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
-    double hit_sphere(const point3& center, double radius, const ray& r) {
+    double hit_sphere(const point3& centre, double radius, const ray& r) {
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
-        vec3 oc = center - r.origin();
+        vec3 oc = centre - r.origin();
         auto a = dot(r.direction(), r.direction());
         auto b = -2.0 * dot(r.direction(), oc);
         auto c = dot(oc, oc) - radius*radius;
@@ -1001,8 +1001,8 @@ Simplifying the Ray-Sphere Intersection Code
 Let’s revisit the ray-sphere function:
 
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
-    double hit_sphere(const point3& center, double radius, const ray& r) {
-        vec3 oc = center - r.origin();
+    double hit_sphere(const point3& centre, double radius, const ray& r) {
+        vec3 oc = centre - r.origin();
         auto a = dot(r.direction(), r.direction());
         auto b = -2.0 * dot(r.direction(), oc);
         auto c = dot(oc, oc) - radius*radius;
@@ -1040,8 +1040,8 @@ This simplifies nicely, so we'll use it. So solving for $h$:
 Using these observations, we can now simplify the sphere-intersection code to this:
 
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
-    double hit_sphere(const point3& center, double radius, const ray& r) {
-        vec3 oc = center - r.origin();
+    double hit_sphere(const point3& centre, double radius, const ray& r) {
+        vec3 oc = centre - r.origin();
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
         auto a = r.direction().length_squared();
         auto h = dot(r.direction(), oc);
@@ -1118,10 +1118,10 @@ And here’s the sphere:
 
     class sphere : public hittable {
       public:
-        sphere(const point3& center, double radius) : center(center), radius(std::fmax(0,radius)) {}
+        sphere(const point3& centre, double radius) : centre(centre), radius(std::fmax(0,radius)) {}
 
         bool hit(const ray& r, double ray_tmin, double ray_tmax, hit_record& rec) const override {
-            vec3 oc = center - r.origin();
+            vec3 oc = centre - r.origin();
             auto a = r.direction().length_squared();
             auto h = dot(r.direction(), oc);
             auto c = oc.length_squared() - radius*radius;
@@ -1142,13 +1142,13 @@ And here’s the sphere:
 
             rec.t = root;
             rec.p = r.at(rec.t);
-            rec.normal = (rec.p - center) / radius;
+            rec.normal = (rec.p - centre) / radius;
 
             return true;
         }
 
       private:
-        point3 center;
+        point3 centre;
         double radius;
     };
 
@@ -1165,7 +1165,7 @@ the two floating-point arguments.)
 Front Faces Versus Back Faces
 ------------------------------
 The second design decision for normals is whether they should always point out. At present, the
-normal found will always be in the direction of the center to the intersection point (the normal
+normal found will always be in the direction of the centre to the intersection point (the normal
 points out). If the ray intersects the sphere from the outside, the normal points against the ray.
 If the ray intersects the sphere from the inside, the normal (which always points out) points with
 the ray. Alternatively, we can have the normal always point against the ray. If the ray is outside
@@ -1265,7 +1265,7 @@ And then we add the surface side determination to the class:
             rec.t = root;
             rec.p = r.at(rec.t);
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
-            vec3 outward_normal = (rec.p - center) / radius;
+            vec3 outward_normal = (rec.p - centre) / radius;
             rec.set_face_normal(r, outward_normal);
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
 
@@ -1498,7 +1498,7 @@ And now the new main:
 
 
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ delete
-    double hit_sphere(const point3& center, double radius, const ray& r) {
+    double hit_sphere(const point3& centre, double radius, const ray& r) {
         ...
     }
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
@@ -1543,7 +1543,7 @@ And now the new main:
         auto focal_length = 1.0;
         auto viewport_height = 2.0;
         auto viewport_width = viewport_height * (double(image_width)/image_height);
-        auto camera_center = point3(0, 0, 0);
+        auto camera_centre = point3(0, 0, 0);
 
         // Calculate the vectors across the horizontal and down the vertical viewport edges.
         auto viewport_u = vec3(viewport_width, 0, 0);
@@ -1554,7 +1554,7 @@ And now the new main:
         auto pixel_delta_v = viewport_v / image_height;
 
         // Calculate the location of the upper left pixel.
-        auto viewport_upper_left = camera_center
+        auto viewport_upper_left = camera_centre
                                  - vec3(0, 0, focal_length) - viewport_u/2 - viewport_v/2;
         auto pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
 
@@ -1565,9 +1565,9 @@ And now the new main:
         for (int j = 0; j < image_height; j++) {
             std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
             for (int i = 0; i < image_width; i++) {
-                auto pixel_center = pixel00_loc + (i * pixel_delta_u) + (j * pixel_delta_v);
-                auto ray_direction = pixel_center - camera_center;
-                ray r(camera_center, ray_direction);
+                auto pixel_centre = pixel00_loc + (i * pixel_delta_u) + (j * pixel_delta_v);
+                auto ray_direction = pixel_centre - camera_centre;
+                ray r(camera_centre, ray_direction);
 
 
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
@@ -1845,9 +1845,9 @@ migrated code:
             for (int j = 0; j < image_height; j++) {
                 std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
                 for (int i = 0; i < image_width; i++) {
-                    auto pixel_center = pixel00_loc + (i * pixel_delta_u) + (j * pixel_delta_v);
-                    auto ray_direction = pixel_center - center;
-                    ray r(center, ray_direction);
+                    auto pixel_centre = pixel00_loc + (i * pixel_delta_u) + (j * pixel_delta_v);
+                    auto ray_direction = pixel_centre - centre;
+                    ray r(centre, ray_direction);
 
                     color pixel_color = ray_color(r, world);
                     write_color(std::cout, pixel_color);
@@ -1861,7 +1861,7 @@ migrated code:
       private:
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
         int    image_height;   // Rendered image height
-        point3 center;         // Camera center
+        point3 centre;         // Camera centre
         point3 pixel00_loc;    // Location of pixel 0, 0
         vec3   pixel_delta_u;  // Offset to pixel to the right
         vec3   pixel_delta_v;  // Offset to pixel below
@@ -1870,7 +1870,7 @@ migrated code:
             image_height = int(image_width / aspect_ratio);
             image_height = (image_height < 1) ? 1 : image_height;
 
-            center = point3(0, 0, 0);
+            centre = point3(0, 0, 0);
 
             // Determine viewport dimensions.
             auto focal_length = 1.0;
@@ -1887,7 +1887,7 @@ migrated code:
 
             // Calculate the location of the upper left pixel.
             auto viewport_upper_left =
-                center - vec3(0, 0, focal_length) - viewport_u/2 - viewport_v/2;
+                centre - vec3(0, 0, focal_length) - viewport_u/2 - viewport_v/2;
             pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
         }
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
@@ -1958,7 +1958,7 @@ a true image of the world is continuous. Put another way, the world (and any tru
 effectively infinite resolution. We can get the same effect by averaging a bunch of samples for each
 pixel.
 
-With a single ray through the center of each pixel, we are performing what is commonly called _point
+With a single ray through the centre of each pixel, we are performing what is commonly called _point
 sampling_. The problem with point sampling can be illustrated by rendering a small checkerboard far
 away. If this checkerboard consists of an 8&times;8 grid of black and white tiles, but only four
 rays hit it, then all four rays might intersect only white tiles, or only black, or some odd
@@ -1967,12 +1967,12 @@ it as a gray color, instead of sharp points of black and white. That's because o
 naturally doing what we want our ray tracer to do: integrate the (continuous function of) light
 falling on a particular (discrete) region of our rendered image.
 
-Clearly we don't gain anything by just resampling the same ray through the pixel center multiple
+Clearly we don't gain anything by just resampling the same ray through the pixel centre multiple
 times -- we'd just get the same result each time. Instead, we want to sample the light falling
 _around_ the pixel, and then integrate those samples to approximate the true continuous result. So,
 how do we integrate the light falling around the pixel?
 
-We'll adopt the simplest model: sampling the square region centered at the pixel that extends
+We'll adopt the simplest model: sampling the square region centred at the pixel that extends
 halfway to each of the four neighboring pixels. This is not the optimal approach, but it is the most
 straight-forward. (See [_A Pixel is Not a Little Square_][square-pixels] for a deeper dive into this
 topic.)
@@ -2119,7 +2119,7 @@ Here's the updated `write_color()` function that incorporates the interval clamp
 
 Now let's update the camera class to define and use a new `camera::get_ray(i,j)` function, which
 will generate different samples for each pixel. This function will use a new helper function
-`sample_square()` that generates a random sample point within the unit square centered at the
+`sample_square()` that generates a random sample point within the unit square centred at the
 origin. We then transform the random sample from this ideal square back to the particular pixel
 we're currently sampling.
 
@@ -2159,7 +2159,7 @@ we're currently sampling.
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
         double pixel_samples_scale;  // Color scale factor for a sum of pixel samples
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
-        point3 center;               // Camera center
+        point3 centre;               // Camera centre
         point3 pixel00_loc;          // Location of pixel 0, 0
         vec3   pixel_delta_u;        // Offset to pixel to the right
         vec3   pixel_delta_v;        // Offset to pixel below
@@ -2173,7 +2173,7 @@ we're currently sampling.
             pixel_samples_scale = 1.0 / samples_per_pixel;
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
 
-            center = point3(0, 0, 0);
+            centre = point3(0, 0, 0);
             ...
         }
 
@@ -2188,7 +2188,7 @@ we're currently sampling.
                               + ((i + offset.x()) * pixel_delta_u)
                               + ((j + offset.y()) * pixel_delta_v);
 
-            auto ray_origin = center;
+            auto ray_origin = centre;
             auto ray_direction = pixel_sample - ray_origin;
 
             return ray(ray_origin, ray_direction);
@@ -2356,9 +2356,9 @@ Here's our first draft of the function:
 
 Sadly, we have a small floating-point abstraction leak to deal with. Since floating-point numbers
 have finite precision, a very small value can underflow to zero when squared. So if all three
-coordinates are small enough (that is, very near the center of the sphere), the norm of the vector
+coordinates are small enough (that is, very near the centre of the sphere), the norm of the vector
 will be zero, and thus normalizing will yield the bogus vector $[\pm\infty, \pm\infty, \pm\infty]$.
-To fix this, we'll also reject points that lie inside this "black hole" around the center. With
+To fix this, we'll also reject points that lie inside this "black hole" around the centre. With
 double precision (64-bit floats), we can safely support values greater than $10^{-160}$.
 
 Here's our more robust function:
@@ -2620,9 +2620,9 @@ their radius, which is exactly one for a unit sphere.
 One sphere will be displaced in the direction of the surface's normal ($\mathbf{n}$) and one sphere
 will be displaced in the opposite direction ($\mathbf{-n}$). This leaves us with two spheres of unit
 size that will only be _just_ touching the surface at the intersection point. From this, one of the
-spheres will have its center at $(\mathbf{P} + \mathbf{n})$ and the other sphere will have its
-center at $(\mathbf{P} - \mathbf{n})$. The sphere with a center at $(\mathbf{P} - \mathbf{n})$ is
-considered _inside_ the surface, whereas the sphere with center $(\mathbf{P} + \mathbf{n})$ is
+spheres will have its centre at $(\mathbf{P} + \mathbf{n})$ and the other sphere will have its
+centre at $(\mathbf{P} - \mathbf{n})$. The sphere with a centre at $(\mathbf{P} - \mathbf{n})$ is
+considered _inside_ the surface, whereas the sphere with centre $(\mathbf{P} + \mathbf{n})$ is
 considered _outside_ the surface.
 
 We want to select the tangent unit sphere that is on the same side of the surface as the ray origin.
@@ -2876,7 +2876,7 @@ To achieve this, `hit_record` needs to be told the material that is assigned to 
     class sphere : public hittable {
       public:
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
-        sphere(const point3& center, double radius) : center(center), radius(std::fmax(0,radius)) {
+        sphere(const point3& centre, double radius) : centre(centre), radius(std::fmax(0,radius)) {
             // TODO: Initialize the material pointer `mat`.
         }
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
@@ -2886,7 +2886,7 @@ To achieve this, `hit_record` needs to be told the material that is assigned to 
 
             rec.t = root;
             rec.p = r.at(rec.t);
-            vec3 outward_normal = (rec.p - center) / radius;
+            vec3 outward_normal = (rec.p - centre) / radius;
             rec.set_face_normal(r, outward_normal);
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
             rec.mat = mat;
@@ -2896,7 +2896,7 @@ To achieve this, `hit_record` needs to be told the material that is assigned to 
         }
 
       private:
-        point3 center;
+        point3 centre;
         double radius;
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
         shared_ptr<material> mat;
@@ -3122,8 +3122,8 @@ Now we'll update the `sphere` constructor to initialize the material pointer `ma
     class sphere : public hittable {
       public:
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
-        sphere(const point3& center, double radius, shared_ptr<material> mat)
-          : center(center), radius(std::fmax(0,radius)), mat(mat) {}
+        sphere(const point3& centre, double radius, shared_ptr<material> mat)
+          : centre(centre), radius(std::fmax(0,radius)), mat(mat) {}
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
 
         ...
@@ -3153,12 +3153,12 @@ Now let’s add some metal spheres to our scene:
 
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
         auto material_ground = make_shared<lambertian>(color(0.8, 0.8, 0.0));
-        auto material_center = make_shared<lambertian>(color(0.1, 0.2, 0.5));
+        auto material_centre = make_shared<lambertian>(color(0.1, 0.2, 0.5));
         auto material_left   = make_shared<metal>(color(0.8, 0.8, 0.8));
         auto material_right  = make_shared<metal>(color(0.8, 0.6, 0.2));
 
         world.add(make_shared<sphere>(point3( 0.0, -100.5, -1.0), 100.0, material_ground));
-        world.add(make_shared<sphere>(point3( 0.0,    0.0, -1.2),   0.5, material_center));
+        world.add(make_shared<sphere>(point3( 0.0,    0.0, -1.2),   0.5, material_centre));
         world.add(make_shared<sphere>(point3(-1.0,    0.0, -1.0),   0.5, material_left));
         world.add(make_shared<sphere>(point3( 1.0,    0.0, -1.0),   0.5, material_right));
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
@@ -3187,7 +3187,7 @@ Which gives:
 Fuzzy Reflection
 -----------------
 We can also randomize the reflected direction by using a small sphere and choosing a new endpoint
-for the ray. We'll use a random point from the surface of a sphere centered on the original
+for the ray. We'll use a random point from the surface of a sphere centred on the original
 endpoint, scaled by the fuzz factor.
 
   ![Figure [reflect-fuzzy]: Generating fuzzed reflection rays](../images/fig-1.16-reflect-fuzzy.jpg)
@@ -3237,7 +3237,7 @@ We can try that out by adding fuzziness 0.3 and 1.0 to the metals:
     int main() {
         ...
         auto material_ground = make_shared<lambertian>(color(0.8, 0.8, 0.0));
-        auto material_center = make_shared<lambertian>(color(0.1, 0.2, 0.5));
+        auto material_centre = make_shared<lambertian>(color(0.1, 0.2, 0.5));
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
         auto material_left   = make_shared<metal>(color(0.8, 0.8, 0.8), 0.3);
         auto material_right  = make_shared<metal>(color(0.8, 0.6, 0.2), 1.0);
@@ -3404,7 +3404,7 @@ an index of refraction of approximately 1.5.
 
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
     auto material_ground = make_shared<lambertian>(color(0.8, 0.8, 0.0));
-    auto material_center = make_shared<lambertian>(color(0.1, 0.2, 0.5));
+    auto material_centre = make_shared<lambertian>(color(0.1, 0.2, 0.5));
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
     auto material_left   = make_shared<dielectric>(1.50);
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
@@ -3547,7 +3547,7 @@ sphere material's index of refraction to
 
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
     auto material_ground = make_shared<lambertian>(color(0.8, 0.8, 0.0));
-    auto material_center = make_shared<lambertian>(color(0.1, 0.2, 0.5));
+    auto material_centre = make_shared<lambertian>(color(0.1, 0.2, 0.5));
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
     auto material_left   = make_shared<dielectric>(1.00 / 1.33);
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
@@ -3646,7 +3646,7 @@ Here's the code:
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
     ...
     auto material_ground = make_shared<lambertian>(color(0.8, 0.8, 0.0));
-    auto material_center = make_shared<lambertian>(color(0.1, 0.2, 0.5));
+    auto material_centre = make_shared<lambertian>(color(0.1, 0.2, 0.5));
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
     auto material_left   = make_shared<dielectric>(1.50);
     auto material_bubble = make_shared<dielectric>(1.00 / 1.50);
@@ -3654,7 +3654,7 @@ Here's the code:
     auto material_right  = make_shared<metal>(color(0.8, 0.6, 0.2), 0.0);
 
     world.add(make_shared<sphere>(point3( 0.0, -100.5, -1.0), 100.0, material_ground));
-    world.add(make_shared<sphere>(point3( 0.0,    0.0, -1.2),   0.5, material_center));
+    world.add(make_shared<sphere>(point3( 0.0,    0.0, -1.2),   0.5, material_centre));
     world.add(make_shared<sphere>(point3(-1.0,    0.0, -1.0),   0.5, material_left));
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
     world.add(make_shared<sphere>(point3(-1.0,    0.0, -1.0),   0.4, material_bubble));
@@ -3720,7 +3720,7 @@ This implies $h = \tan(\frac{\theta}{2})$. Our camera now becomes:
 
             pixel_samples_scale = 1.0 / samples_per_pixel;
 
-            center = point3(0, 0, 0);
+            centre = point3(0, 0, 0);
 
             // Determine viewport dimensions.
             auto focal_length = 1.0;
@@ -3741,7 +3741,7 @@ This implies $h = \tan(\frac{\theta}{2})$. Our camera now becomes:
 
             // Calculate the location of the upper left pixel.
             auto viewport_upper_left =
-                center - vec3(0, 0, focal_length) - viewport_u/2 - viewport_v/2;
+                centre - vec3(0, 0, focal_length) - viewport_u/2 - viewport_v/2;
             pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
         }
 
@@ -3817,7 +3817,7 @@ use the common convention of naming this the “view up” (_vup_) vector. After
 and vector normalizations, we now have a complete orthonormal basis $(u,v,w)$ to describe our
 camera’s orientation. $u$ will be the unit vector pointing to camera right, $v$ is the unit vector
 pointing to camera up, $w$ is the unit vector pointing opposite the view direction (since we use
-right-hand coordinates), and the camera center is at the origin.
+right-hand coordinates), and the camera centre is at the origin.
 
   ![Figure [cam-view-up]: Camera view up direction](../images/fig-1.20-cam-view-up.jpg)
 
@@ -3846,7 +3846,7 @@ angles.
       private:
         int    image_height;         // Rendered image height
         double pixel_samples_scale;  // Color scale factor for a sum of pixel samples
-        point3 center;               // Camera center
+        point3 centre;               // Camera centre
         point3 pixel00_loc;          // Location of pixel 0, 0
         vec3   pixel_delta_u;        // Offset to pixel to the right
         vec3   pixel_delta_v;        // Offset to pixel below
@@ -3862,7 +3862,7 @@ angles.
 
 
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
-            center = lookfrom;
+            centre = lookfrom;
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
 
             // Determine viewport dimensions.
@@ -3894,7 +3894,7 @@ angles.
 
             // Calculate the location of the upper left pixel.
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
-            auto viewport_upper_left = center - (focal_length * w) - viewport_u/2 - viewport_v/2;
+            auto viewport_upper_left = centre - (focal_length * w) - viewport_u/2 - viewport_v/2;
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
             pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
         }
@@ -3916,13 +3916,13 @@ We'll change back to the prior scene, and use the new viewpoint:
 
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
         auto material_ground = make_shared<lambertian>(color(0.8, 0.8, 0.0));
-        auto material_center = make_shared<lambertian>(color(0.1, 0.2, 0.5));
+        auto material_centre = make_shared<lambertian>(color(0.1, 0.2, 0.5));
         auto material_left   = make_shared<dielectric>(1.50);
         auto material_bubble = make_shared<dielectric>(1.00 / 1.50);
         auto material_right  = make_shared<metal>(color(0.8, 0.6, 0.2), 1.0);
 
         world.add(make_shared<sphere>(point3( 0.0, -100.5, -1.0), 100.0, material_ground));
-        world.add(make_shared<sphere>(point3( 0.0,    0.0, -1.2),   0.5, material_center));
+        world.add(make_shared<sphere>(point3( 0.0,    0.0, -1.2),   0.5, material_centre));
         world.add(make_shared<sphere>(point3(-1.0,    0.0, -1.0),   0.5, material_left));
         world.add(make_shared<sphere>(point3(-1.0,    0.0, -1.0),   0.4, material_bubble));
         world.add(make_shared<sphere>(point3( 1.0,    0.0, -1.0),   0.5, material_right));
@@ -3990,11 +3990,11 @@ they are from that distance. You can think of a lens this way: all light rays co
 specific point at the focus distance -- and that hit the lens -- will be bent back _to_ a single
 point on the image sensor.
 
-We call the distance between the camera center and the plane where everything is in perfect focus
+We call the distance between the camera centre and the plane where everything is in perfect focus
 the _focus distance_. Be aware that the focus distance is not usually the same as the focal length
--- the _focal length_ is the distance between the camera center and the image plane. For our model,
+-- the _focal length_ is the distance between the camera centre and the image plane. For our model,
 however, these two will have the same value, as we will put our pixel grid right on the focus plane,
-which is _focus distance_ away from the camera center.
+which is _focus distance_ away from the camera centre.
 
 In a physical camera, the focus distance is controlled by the distance between the lens and the
 film/sensor. That is why you see the lens move relative to the camera when you change what is in
@@ -4023,8 +4023,8 @@ focus.
 In practice, we accomplish this by placing the viewport in this plane. Putting everything together:
 
   1. The focus plane is orthogonal to the camera view direction.
-  2. The focus distance is the distance between the camera center and the focus plane.
-  3. The viewport lies on the focus plane, centered on the camera view direction vector.
+  2. The focus distance is the distance between the camera centre and the focus plane.
+  3. The viewport lies on the focus plane, centred on the camera view direction vector.
   4. The grid of pixel locations lies inside the viewport (located in the 3D world).
   5. Random image sample locations are chosen from the region around the current pixel location.
   6. The camera fires rays from random points on the lens through the current image sample location.
@@ -4034,16 +4034,16 @@ In practice, we accomplish this by placing the viewport in this plane. Putting e
 
 Generating Sample Rays
 -----------------------
-Without defocus blur, all scene rays originate from the camera center (or `lookfrom`). In order to
-accomplish defocus blur, we construct a disk centered at the camera center. The larger the radius,
+Without defocus blur, all scene rays originate from the camera centre (or `lookfrom`). In order to
+accomplish defocus blur, we construct a disk centred at the camera centre. The larger the radius,
 the greater the defocus blur. You can think of our original camera as having a defocus disk of
-radius zero (no blur at all), so all rays originated at the disk center (`lookfrom`).
+radius zero (no blur at all), so all rays originated at the disk centre (`lookfrom`).
 
 So, how large should the defocus disk be? Since the size of this disk controls how much defocus blur
 we get, that should be a parameter of the camera class. We could just take the radius of the disk as
 a camera parameter, but the blur would vary depending on the projection distance. A slightly easier
-parameter is to specify the angle of the cone with apex at viewport center and base (defocus disk)
-at the camera center. This should give you more consistent results as you vary the focus distance
+parameter is to specify the angle of the cone with apex at viewport centre and base (defocus disk)
+at the camera centre. This should give you more consistent results as you vary the focus distance
 for a given shot.
 
 Since we'll be choosing random points from the defocus disk, we'll need a function to do that:
@@ -4098,7 +4098,7 @@ Now let's update the camera to originate rays from the defocus disk:
       private:
         int    image_height;         // Rendered image height
         double pixel_samples_scale;  // Color scale factor for a sum of pixel samples
-        point3 center;               // Camera center
+        point3 centre;               // Camera centre
         point3 pixel00_loc;          // Location of pixel 0, 0
         vec3   pixel_delta_u;        // Offset to pixel to the right
         vec3   pixel_delta_v;        // Offset to pixel below
@@ -4114,7 +4114,7 @@ Now let's update the camera to originate rays from the defocus disk:
 
             pixel_samples_scale = 1.0 / samples_per_pixel;
 
-            center = lookfrom;
+            centre = lookfrom;
 
             // Determine viewport dimensions.
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ delete
@@ -4142,7 +4142,7 @@ Now let's update the camera to originate rays from the defocus disk:
 
             // Calculate the location of the upper left pixel.
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
-            auto viewport_upper_left = center - (focus_dist * w) - viewport_u/2 - viewport_v/2;
+            auto viewport_upper_left = centre - (focus_dist * w) - viewport_u/2 - viewport_v/2;
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
             pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
 
@@ -4168,7 +4168,7 @@ Now let's update the camera to originate rays from the defocus disk:
 
 
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++ highlight
-            auto ray_origin = (defocus_angle <= 0) ? center : defocus_disk_sample();
+            auto ray_origin = (defocus_angle <= 0) ? centre : defocus_disk_sample();
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
             auto ray_direction = pixel_sample - ray_origin;
 
@@ -4184,7 +4184,7 @@ Now let's update the camera to originate rays from the defocus disk:
         point3 defocus_disk_sample() const {
             // Returns a random point in the camera defocus disk.
             auto p = random_in_unit_disk();
-            return center + (p[0] * defocus_disk_u) + (p[1] * defocus_disk_v);
+            return centre + (p[0] * defocus_disk_u) + (p[1] * defocus_disk_v);
         }
     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ C++
 
@@ -4256,26 +4256,26 @@ Let’s make the image on the cover of this book -- lots of random spheres.
         for (int a = -11; a < 11; a++) {
             for (int b = -11; b < 11; b++) {
                 auto choose_mat = random_double();
-                point3 center(a + 0.9*random_double(), 0.2, b + 0.9*random_double());
+                point3 centre(a + 0.9*random_double(), 0.2, b + 0.9*random_double());
 
-                if ((center - point3(4, 0.2, 0)).length() > 0.9) {
+                if ((centre - point3(4, 0.2, 0)).length() > 0.9) {
                     shared_ptr<material> sphere_material;
 
                     if (choose_mat < 0.8) {
                         // diffuse
                         auto albedo = color::random() * color::random();
                         sphere_material = make_shared<lambertian>(albedo);
-                        world.add(make_shared<sphere>(center, 0.2, sphere_material));
+                        world.add(make_shared<sphere>(centre, 0.2, sphere_material));
                     } else if (choose_mat < 0.95) {
                         // metal
                         auto albedo = color::random(0.5, 1);
                         auto fuzz = random_double(0, 0.5);
                         sphere_material = make_shared<metal>(albedo, fuzz);
-                        world.add(make_shared<sphere>(center, 0.2, sphere_material));
+                        world.add(make_shared<sphere>(centre, 0.2, sphere_material));
                     } else {
                         // glass
                         sphere_material = make_shared<dielectric>(1.5);
-                        world.add(make_shared<sphere>(center, 0.2, sphere_material));
+                        world.add(make_shared<sphere>(centre, 0.2, sphere_material));
                     }
                 }
             }

@@ -3,11 +3,14 @@
 
 #include "ray.h"
 
+class material;
+
 // class to store the information regarding the point where the ray intersects with the object.
 class hit_record {
   public:
     point3 p;
     vec3 normal;
+    shared_ptr<material> mat;
     double t;
     bool front_face;
 

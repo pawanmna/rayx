@@ -8,7 +8,7 @@ class camera {
     double aspect_ratio      = 1.0;  // Ratio of image width over height
     int    image_width       = 100;  // Rendered image width in pixel count  
     int    samples_per_pixel = 10;   // random samples per pixel
-
+    int    max_depth         = 10;   // max num of ray bounces into the scene
     void render(const hittable& world) {
         initialize();
 
@@ -20,7 +20,13 @@ class camera {
               colour pixel_colour(0, 0, 0);
               for (int sample = 0; sample < samples_per_pixel; ++sample) {
                 ray r = get_ray(i, j);
-                pixel_colour += ray_colour(r, world);
+                int sectors = 10;
+                double shade = (i / (image_width / sectors)) * 0.1;
+                // int sectors = 10;
+                // int sector = j * sectors / image_height;
+                // double shade = 1.0 - sector * 0.1;
+                // pixel_colour += ray_colour(shade, r, max_depth, world);
+                pixel_colour += ray_colour(r, max_depth, world);
               }
 
               write_colour(std::cout, pixel_samples_scale * pixel_colour);
@@ -63,17 +69,21 @@ class camera {
         pixel00_loc = viewport_upper_left + 0.5 * (pixel_delta_u + pixel_delta_v);
     }
 
-    colour ray_colour(const ray& r, const hittable& world) const {
+    colour ray_colour(const ray& r, int depth, const hittable& world) const {
+
+        if (depth <= 0) return colour(0, 0, 0);
         hit_record rec;
 
-        if (world.hit(r, interval(0, infinity), rec)) {
-            vec3 direction = random_on_hemisphere(rec.normal);
-            return 0.5 * ray_colour(ray(rec.p, direction), world);
+        if (world.hit(r, interval(0.001, infinity), rec)) {
+            // Instead of choosing every direction in the hemisphere with equal probability
+            // choose directions closer to the surface normal more often.
+            vec3 direction = rec.normal + random_unit_vector();
+            return 0.5 * ray_colour(ray(rec.p, direction), depth-1, world);
         }
 
         vec3 unit_direction = unit_vector(r.direction());
-        auto a = 0.5*(unit_direction.y() + 1.0);
-        return (1.0-a)*colour(1.0, 1.0, 1.0) + a*colour(1.0, 0.7, 0.5);
+        auto a = 0.7*(unit_direction.y() + 1.0);
+        return (1.0-a)*colour(1.0, 1.0, 1.0) + a*colour(0.5, 0.7, 1.0);
     }
 
     ray get_ray(int i, int j) const {

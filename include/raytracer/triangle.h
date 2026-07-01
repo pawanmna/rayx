@@ -4,11 +4,11 @@
 // small tolerance used to detect rays parallel to the triangle plane.
 #include "hittable.h"
 
-const auto kEpsilon = 1e-8;
+inline constexpr auto kEpsilon = 1e-8;
 
 class triangle : public hittable {
   public:
-    triangle(const point3& v0, const point3& v1, const point3& v2) : v0(v0), v1(v1), v2(v2) {}
+    triangle(const point3& v0, const point3& v1, const point3& v2, shared_ptr<material> mat) : v0(v0), v1(v1), v2(v2), mat(mat) {}
 
     // Ray-Triangle intersection using Möller–Trumbore algorithm.
     bool hit(const ray& r, interval ray_t, hit_record& rec) const override {
@@ -50,13 +50,13 @@ class triangle : public hittable {
       // Compute and assign the triangle's normal.
       vec3 normal = unit_vector(cross(v0v1, v0v2));
       rec.set_face_normal(r, normal);
-
+      rec.mat = mat;
       return true;
     }
   
   private:
     point3 v0, v1, v2;
+    shared_ptr<material> mat;
 };
 #endif // !TRIANGLE_H
-#define TRIANGLE_HTRIANGLE_H
 #define TRIANGLE_H

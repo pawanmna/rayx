@@ -2,6 +2,7 @@
 #define CAMERA_H
 
 #include "hittable.h"
+#include "material.h"
 
 class camera {
   public:
@@ -75,10 +76,17 @@ class camera {
         hit_record rec;
 
         if (world.hit(r, interval(0.001, infinity), rec)) {
-            // Instead of choosing every direction in the hemisphere with equal probability
-            // choose directions closer to the surface normal more often.
-            vec3 direction = rec.normal + random_unit_vector();
-            return 0.5 * ray_colour(ray(rec.p, direction), depth-1, world);
+            ray scattered;
+            colour attenuation;
+            if (rec.mat->scatter(r, rec, attenuation, scattered)) 
+              return attenuation * ray_colour(scattered, depth-1, world);
+            return colour(0, 0, 0);
+            
+
+            // // Instead of choosing every direction in the hemisphere with equal probability
+            // // choose directions closer to the surface normal more often.
+            // vec3 direction = rec.normal + random_unit_vector();
+            // return 0.5 * ray_colour(ray(rec.p, direction), depth-1, world);
         }
 
         vec3 unit_direction = unit_vector(r.direction());

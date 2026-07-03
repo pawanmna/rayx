@@ -3,6 +3,7 @@
 
 #include "hittable.h"
 #include "material.h"
+#include <omp.h>
 
 class camera {
   public:
@@ -22,26 +23,26 @@ class camera {
     void render(const hittable& world) {
         initialize();
 
-        std::cout << "P3\n" << image_width << ' ' << image_height << "\n255\n";
+        std::vector<colour> framebuffer(image_width * image_height);
 
-        for (int j = 0; j < image_height; j++) {
-            std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
-            for (int i = 0; i < image_width; i++) {
-              colour pixel_colour(0, 0, 0);
-              for (int sample = 0; sample < samples_per_pixel; ++sample) {
-                ray r = get_ray(i, j);
-                int sectors = 10;
-                double shade = (i / (image_width / sectors)) * 0.1;
-                // int sectors = 10;
-                // int sector = j * sectors / image_height;
-                // double shade = 1.0 - sector * 0.1;
-                // pixel_colour += ray_colour(shade, r, max_depth, world);
-                pixel_colour += ray_colour(r, max_depth, world);
-              }
+        #pragma omp parallel for collapse(2) schedule(dynamic, 32)
+        for (int j = 0; j < image_height; ++j) {
+          std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
+            for (int i = 0; i < image_width; ++i) {
+                colour pixel_colour(0, 0, 0);
+                for (int sample = 0; sample < samples_per_pixel; ++sample) {
+                  ray r = get_ray(i, j);
+                  pixel_colour += ray_colour(r, max_depth, world);
+                }
 
-              write_colour(std::cout, pixel_samples_scale * pixel_colour);
+                framebuffer[j * image_width + i] = pixel_colour * pixel_samples_scale;
             }
         }
+        std::cout << "P3\n" << image_width << ' ' << image_height << "\n255\n";
+        for (int j = 0; j < image_height; ++j)
+          for (int i = 0; i < image_width; ++i)
+              write_colour(std::cout,
+                     framebuffer[j * image_width + i]);
 
         std::clog << "\rDone.                 \n";
     }

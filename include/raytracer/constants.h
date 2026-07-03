@@ -23,11 +23,11 @@ inline double degrees_to_radians(double degrees) {
   return degrees * pi / 180.0;
 }
 
+thread_local std::mt19937 gen(std::random_device{}());
+thread_local std::uniform_real_distribution<double> dist(0.0, 1.0);
 inline double random_double() {
   // Rand [0, 1)
-  static std::uniform_real_distribution<double> distrib(0.0, 1.0);
-  static std::mt19937 gen;
-  return distrib(gen);
+  return dist(gen);
 }
 
 inline double random_double(double min, double max) {
